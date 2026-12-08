@@ -14,6 +14,11 @@ pub struct SensorReading {
     pub critical_temp: Option<f32>,
 }
 
+fn valid_temperature(value: Option<f32>) -> Option<f32> {
+    // Virtual hardware can report 0 K (-273.15 C) for an unavailable sensor.
+    value.filter(|temp| temp.is_finite() && *temp > -273.15)
+}
+
 /// Collects temperature and hardware sensor data via `sysinfo::Components`.
 pub struct SensorCollector {
     components: Components,
@@ -91,18 +96,18 @@ impl Collector for SensorCollector {
             .filter_map(|c| {
                 Some(SensorReading {
                     label: c.label().to_string(),
-                    current_temp: c.temperature()?,
-                    max_temp: c.max().unwrap_or(0.0),
-                    critical_temp: c.critical(),
+                    current_temp: valid_temperature(c.temperature())?,
+                    max_temp: valid_temperature(c.max()).unwrap_or(0.0),
+                    critical_temp: valid_temperature(c.critical()),
                 })
             })
             .collect();
 
         // Track CPU temperature history.
-        if let Some(ref label) = self.cpu_sensor_label {
-            if let Some(reading) = self.readings.iter().find(|r| r.label == *label) {
-                self.cpu_temp_history.push(reading.current_temp as f64);
-            }
+        if let Some(ref label) = self.cpu_sensor_label
+            && let Some(reading) = self.readings.iter().find(|r| r.label == *label)
+        {
+            self.cpu_temp_history.push(reading.current_temp as f64);
         }
 
         Ok(())
@@ -141,12 +146,33 @@ mod tests {
 
         for reading in collector.readings() {
             assert!(
-                reading.current_temp >= 0.0 && reading.current_temp <= 200.0,
+                valid_temperature(Some(reading.current_temp)).is_some(),
                 "temperature out of range for {}: {}",
                 reading.label,
                 reading.current_temp
             );
         }
+    }
+
+    #[test]
+    fn unavailable_temperatures_are_rejected() {
+        for value in [
+            None,
+            Some(-273.15),
+            Some(-300.0),
+            Some(f32::NAN),
+            Some(f32::INFINITY),
+            Some(f32::NEG_INFINITY),
+        ] {
+            assert!(valid_temperature(value).is_none());
+        }
+    }
+
+    #[test]
+    fn subzero_temperatures_are_valid() {
+        assert_eq!(valid_temperature(Some(-10.0)), Some(-10.0));
+        assert_eq!(valid_temperature(Some(0.0)), Some(0.0));
+        assert_eq!(valid_temperature(Some(85.0)), Some(85.0));
     }
 
     #[test]
@@ -156,7 +182,7 @@ mod tests {
         collector.collect().unwrap();
         collector.collect().unwrap();
 
-        if collector.cpu_sensor_label.is_some() && collector.has_sensors() {
+        if collector.cpu_temp().is_some() {
             assert!(
                 !collector.cpu_temp_history().is_empty(),
                 "CPU temp history should grow when a CPU sensor is detected"

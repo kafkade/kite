@@ -2,7 +2,7 @@ pub mod rules;
 
 use std::collections::HashMap;
 
-use chrono::{DateTime, Local};
+use jiff::ZonedDateTime;
 
 pub use rules::{AlertRule, Condition, Metric, Severity};
 
@@ -13,7 +13,7 @@ pub struct FiredAlert {
     pub rule_name: String,
     pub severity: Severity,
     pub message: String,
-    pub fired_at: DateTime<Local>,
+    pub fired_at: ZonedDateTime,
     pub current_value: f64,
     pub threshold: f64,
 }
@@ -82,7 +82,7 @@ impl AlertEngine {
                             },
                             rule.threshold
                         ),
-                        fired_at: Local::now(),
+                        fired_at: ZonedDateTime::now(),
                         current_value,
                         threshold: rule.threshold,
                     };

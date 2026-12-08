@@ -25,11 +25,10 @@ fn handle_dialog(app: &mut App, key: KeyEvent) {
         match key.code {
             KeyCode::Left | KeyCode::Right | KeyCode::Tab => dialog.toggle_selection(),
             KeyCode::Enter => {
-                if dialog.selected == DialogChoice::Confirm {
-                    if let Some(pid) = app.proc_widget.selected_pid(app.proc_collector.processes())
-                    {
-                        let _ = app.proc_collector.kill_process(pid);
-                    }
+                if dialog.selected == DialogChoice::Confirm
+                    && let Some(pid) = app.proc_widget.selected_pid(app.proc_collector.processes())
+                {
+                    let _ = app.proc_collector.kill_process(pid);
                 }
                 app.dialog = None;
             }

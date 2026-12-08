@@ -12,10 +12,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 - SSH host key verification against `~/.ssh/known_hosts` for remote monitoring (supports hashed entries). Unknown hosts are rejected by default; a changed host key is always rejected as a possible man-in-the-middle attack
 - `strict_host_key` option in `[[remotes]]` config (default `true`) to optionally accept unknown hosts on first use
 
+### Changed
+
+- Minimum supported Rust version increased from 1.85 to 1.89 for updated SSH and Kubernetes dependencies
+- Updated dependencies, including security fixes for TLS, SSH, cryptography, and JSON parsing
+
 ### Fixed
 
 - SSH remote monitoring (`--features ssh`) no longer accepted arbitrary server host keys, closing a man-in-the-middle gap in the remote collector
-- Restored `--features ssh` build compatibility with russh 0.61 (updated host-key handler and public-key authentication to the new async-trait-free API)
+- Restored `--features ssh` build compatibility with russh 0.66, preserving known-host verification
+- Restored Docker container start/stop compatibility with bollard 0.22
+- Unavailable temperature readings (including virtual NVMe sensors reporting absolute zero) are excluded instead of displayed or graphed; valid subzero readings remain supported
+- Builds with Kubernetes pod monitoring enabled (`--features k8s`) now succeed
 
 ## [1.1.1] - 2026-04-18
 

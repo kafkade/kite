@@ -118,13 +118,13 @@ fn render_sensor_list(frame: &mut Frame, area: Rect, sensor: &SensorCollector, t
 
         let mut spans = vec![Span::styled(temp_str, Style::default().fg(color))];
 
-        if let Some(crit) = reading.critical_temp {
-            if reading.current_temp >= crit {
-                spans.push(Span::styled(
-                    " (CRIT!)",
-                    Style::default().fg(theme.critical),
-                ));
-            }
+        if let Some(crit) = reading.critical_temp
+            && reading.current_temp >= crit
+        {
+            spans.push(Span::styled(
+                " (CRIT!)",
+                Style::default().fg(theme.critical),
+            ));
         }
 
         lines.push(Line::from(spans));
@@ -136,10 +136,10 @@ fn render_sensor_list(frame: &mut Frame, area: Rect, sensor: &SensorCollector, t
 
 /// Choose a color based on temperature thresholds.
 fn temp_color(temp: f32, critical: Option<f32>, theme: &Theme) -> Color {
-    if let Some(crit) = critical {
-        if temp >= crit {
-            return theme.critical;
-        }
+    if let Some(crit) = critical
+        && temp >= crit
+    {
+        return theme.critical;
     }
     if temp >= 80.0 {
         theme.critical

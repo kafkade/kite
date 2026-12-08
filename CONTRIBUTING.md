@@ -22,7 +22,7 @@ Please follow these guidelines depending on the type of contribution:
 
 ### Prerequisites
 
-- **Rust 1.85+** (install via [https://rustup.rs/](https://rustup.rs/))
+- **Rust 1.89+** (install via [https://rustup.rs/](https://rustup.rs/))
 - **Git**
 
 ### Getting the Code
