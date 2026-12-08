@@ -107,7 +107,7 @@ impl K8sCollector {
         let mut new_pods = Vec::with_capacity(pod_list.items.len());
         let mut namespaces = std::collections::BTreeSet::new();
 
-        let now = chrono::Utc::now();
+        let now = k8s_openapi::jiff::Timestamp::now();
 
         for pod in &pod_list.items {
             let name = pod.metadata.name.clone().unwrap_or_default();
@@ -161,8 +161,8 @@ impl K8sCollector {
                 .as_ref()
                 .map(|t| {
                     let created = t.0;
-                    let diff = now - created;
-                    Duration::from_secs(diff.num_seconds().max(0) as u64)
+                    let diff = now.duration_since(created);
+                    Duration::from_secs(diff.as_secs().max(0) as u64)
                 })
                 .unwrap_or_default();
 

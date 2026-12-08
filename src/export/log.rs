@@ -9,9 +9,9 @@ use std::io::{BufWriter, Write};
 use std::path::{Path, PathBuf};
 use std::time::Instant;
 
-use chrono::Utc;
 use flate2::Compression;
 use flate2::write::GzEncoder;
+use jiff::Timestamp;
 use serde::Serialize;
 
 use crate::app::App;
@@ -155,10 +155,10 @@ impl MetricsLogger {
             return;
         }
 
-        if self.should_rotate() {
-            if let Err(e) = self.rotate() {
-                eprintln!("kite: log rotation error: {e}");
-            }
+        if self.should_rotate()
+            && let Err(e) = self.rotate()
+        {
+            eprintln!("kite: log rotation error: {e}");
         }
     }
 
@@ -169,7 +169,7 @@ impl MetricsLogger {
     }
 
     fn build_record(&self, app: &App) -> TickRecord {
-        let timestamp = Utc::now().to_rfc3339_opts(chrono::SecondsFormat::Secs, true);
+        let timestamp = Timestamp::now().strftime("%Y-%m-%dT%H:%M:%SZ").to_string();
 
         let cpu = if self.should_log("cpu") {
             Some(CpuSnapshot {
@@ -261,7 +261,7 @@ impl MetricsLogger {
         self.writer.take();
 
         // Rename current file with a timestamp suffix
-        let ts = Utc::now().format("%Y%m%dT%H%M%S");
+        let ts = Timestamp::now().strftime("%Y%m%dT%H%M%S").to_string();
         let ext = match self.config.format {
             LogFormat::Json => "jsonl",
             LogFormat::Csv => "csv",
@@ -271,13 +271,13 @@ impl MetricsLogger {
         fs::rename(&self.current_file, &rotated)?;
 
         // Optionally gzip the rotated file
-        if self.config.compress {
-            if let Err(e) = compress_file(&rotated) {
-                eprintln!(
-                    "kite: gzip compression failed for {}: {e}",
-                    rotated.display()
-                );
-            }
+        if self.config.compress
+            && let Err(e) = compress_file(&rotated)
+        {
+            eprintln!(
+                "kite: gzip compression failed for {}: {e}",
+                rotated.display()
+            );
         }
 
         // Open a fresh log file

@@ -192,7 +192,7 @@ fn render_main_area(frame: &mut Frame, area: Rect, app: &App, theme: &Theme) {
 
 /// Render the bottom status bar.
 fn render_status_bar(frame: &mut Frame, area: Rect, app: &App, theme: &Theme) {
-    let now = chrono::Local::now().format("%H:%M:%S").to_string();
+    let now = jiff::ZonedDateTime::now().strftime("%H:%M:%S").to_string();
     let uptime_str = crate::util::units::format_duration(app.uptime_secs());
 
     let mode_indicator = if let Some(ref status) = app.replay_status_line() {

@@ -18,19 +18,6 @@ all-features = true
 unmaintained = "workspace"
 yanked = "deny"
 ignore = [
-    # rsa: "Marvin Attack" timing sidechannel (RSA key recovery).
-    # Pulled in only by `russh` (ssh feature) via the pre-release
-    # rsa 0.10.0-rc.x line, which has no patched release yet. Kite does
-    # not perform RSA private-key operations on attacker-controlled
-    # timing channels; revisit when russh moves to a fixed rsa release.
-    "RUSTSEC-2023-0071",
-
-    # time <0.3.47: DoS via stack exhaustion when parsing untrusted
-    # RFC 2822 input. Pulled transitively by `plist`. The fix (time
-    # 0.3.47) requires Rust 1.88, above kite's MSRV (1.85), and kite does
-    # not parse untrusted RFC 2822 input. Revisit when MSRV/plist allow.
-    "RUSTSEC-2026-0009",
-
     # quick-xml <0.38.x fixed: quadratic runtime / unbounded namespace
     # allocation DoS. Pulled transitively by `plist`; no in-range fix is
     # available for the version plist requires. Kite does not parse
@@ -60,6 +47,8 @@ allow = [
     # MPL-2.0: weak (file-level) copyleft, from `option-ext` (a
     # transitive dep of `dirs`). Safe to link against for a CLI tool.
     "MPL-2.0",
+    # Mozilla CA root data used by kube's TLS certificate verification.
+    "CDLA-Permissive-2.0",
 ]
 # Confidence threshold for detecting a license from its text (0.0-1.0).
 confidence-threshold = 0.8

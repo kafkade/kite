@@ -184,16 +184,16 @@ impl DockerCollector {
                     }
 
                     // Block I/O
-                    if let Some(ref blkio) = stats.blkio_stats {
-                        if let Some(ref io_service) = blkio.io_service_bytes_recursive {
-                            for entry in io_service {
-                                let op = entry.op.as_deref().unwrap_or("");
-                                let val = entry.value.unwrap_or(0);
-                                match op.to_lowercase().as_str() {
-                                    "read" => block_read += val,
-                                    "write" => block_write += val,
-                                    _ => {}
-                                }
+                    if let Some(ref blkio) = stats.blkio_stats
+                        && let Some(ref io_service) = blkio.io_service_bytes_recursive
+                    {
+                        for entry in io_service {
+                            let op = entry.op.as_deref().unwrap_or("");
+                            let val = entry.value.unwrap_or(0);
+                            match op.to_lowercase().as_str() {
+                                "read" => block_read += val,
+                                "write" => block_write += val,
+                                _ => {}
                             }
                         }
                     }
@@ -234,6 +234,7 @@ impl DockerCollector {
                 client
                     .start_container(&id, None::<StartContainerOptions>)
                     .await
+                    .map(|_| ())
                     .map_err(|e| anyhow::anyhow!("Failed to start container: {}", e))
             })
         })
@@ -253,6 +254,7 @@ impl DockerCollector {
                 client
                     .stop_container(&id, None::<StopContainerOptions>)
                     .await
+                    .map(|_| ())
                     .map_err(|e| anyhow::anyhow!("Failed to stop container: {}", e))
             })
         })

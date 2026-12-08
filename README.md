@@ -6,7 +6,7 @@
 
 [![CI](https://github.com/kafkade/kite/actions/workflows/ci.yml/badge.svg)](https://github.com/kafkade/kite/actions/workflows/ci.yml)
 [![License: MIT OR Apache-2.0](https://img.shields.io/crates/l/kite)](LICENSE-MIT)
-[![Rust](https://img.shields.io/badge/rust-1.85%2B-orange.svg)](https://www.rust-lang.org/)
+[![Rust](https://img.shields.io/badge/rust-1.89%2B-orange.svg)](https://www.rust-lang.org/)
 
 A modern, cross-platform TUI system resource monitor written in Rust — inspired by [btop++](https://github.com/aristocratos/btop).
 
@@ -102,7 +102,7 @@ Or download a pre-built binary from [Releases](https://github.com/kafkade/kite/r
 
 ### Prerequisites
 
-- [Rust](https://rustup.rs/) 1.85+ (edition 2024) — for building from source
+- [Rust](https://rustup.rs/) 1.89+ (edition 2024) — for building from source
 
 ### Build & Run
 

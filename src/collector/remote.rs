@@ -180,9 +180,13 @@ mod ssh_impl {
 
         async fn check_server_key(
             &mut self,
-            server_public_key: &russh::keys::ssh_key::PublicKey,
+            server_public_key: &russh::keys::PublicKeyOrCertificate,
         ) -> std::result::Result<bool, Self::Error> {
-            let check = russh::keys::check_known_hosts(&self.host, self.port, server_public_key);
+            let check = russh::keys::check_known_hosts(
+                &self.host,
+                self.port,
+                &server_public_key.public_key(),
+            );
             match evaluate_host_key(&self.host, self.port, check, self.strict) {
                 Ok(()) => Ok(true),
                 Err(reason) => {
@@ -332,10 +336,10 @@ mod ssh_impl {
 
     /// Expand ~ to home directory in key paths.
     fn shellexpand_path(path: &str) -> String {
-        if let Some(rest) = path.strip_prefix("~/") {
-            if let Some(home) = dirs::home_dir() {
-                return home.join(rest).to_string_lossy().to_string();
-            }
+        if let Some(rest) = path.strip_prefix("~/")
+            && let Some(home) = dirs::home_dir()
+        {
+            return home.join(rest).to_string_lossy().to_string();
         }
         path.to_string()
     }
@@ -462,10 +466,10 @@ fn parse_netdev(s: &str, m: &mut ParsedMetrics) {
 #[allow(dead_code)]
 fn parse_uptime(s: &str, m: &mut ParsedMetrics) {
     // "uptime_seconds idle_seconds"
-    if let Some(first) = s.split_whitespace().next() {
-        if let Ok(val) = first.parse::<f64>() {
-            m.uptime_secs = val as u64;
-        }
+    if let Some(first) = s.split_whitespace().next()
+        && let Ok(val) = first.parse::<f64>()
+    {
+        m.uptime_secs = val as u64;
     }
 }
 
