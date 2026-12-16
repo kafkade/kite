@@ -14,7 +14,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ### Changed
 
-- Minimum supported Rust version increased from 1.85 to 1.89 for updated SSH and Kubernetes dependencies
+- Minimum supported Rust version increased from 1.85 to 1.95 for updated SSH and Kubernetes dependencies
+- Kubernetes pod monitoring now requires Kubernetes 1.33+ with kube 5.2 and k8s-openapi 0.29
 - Updated dependencies, including security fixes for TLS, SSH, cryptography, and JSON parsing
 
 ### Fixed
